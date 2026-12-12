@@ -45,3 +45,14 @@ export function updateCardFields(card: Card, input: NewCardInput): Card {
   else delete updated.hint
   return updated
 }
+
+/**
+ * Builds new cards for every entry whose word isn't in `cards` yet (ignoring case).
+ * Used by "Add starter words": it never touches cards you already have.
+ */
+export function missingCards(cards: Card[], entries: NewCardInput[]): Card[] {
+  const have = new Set(cards.map((card) => card.word.trim().toLowerCase()))
+  return entries
+    .filter((entry) => !have.has(entry.word.trim().toLowerCase()))
+    .map(createCard)
+}

@@ -3,7 +3,7 @@ import { createCard, type NewCardInput } from '../lib/cards'
 // A starter deck of high-frequency European Portuguese (pt-PT) words, roughly most common first.
 // Cards are studied in this order on first launch.
 // Where pt-PT differs from Brazilian Portuguese, the note says how (so it's learnable, not just correct).
-const entries: NewCardInput[] = [
+export const starterEntries: NewCardInput[] = [
   // Greetings and politeness
   { word: 'olá', meaning: 'hello', sentence: 'Olá! Como estás?' },
   { word: 'bom dia', meaning: 'good morning', sentence: 'Bom dia! Dormiste bem?' },
@@ -215,4 +215,4 @@ const entries: NewCardInput[] = [
   },
 ]
 
-export const starterCards = entries.map(createCard)
+export const starterCards = starterEntries.map(createCard)

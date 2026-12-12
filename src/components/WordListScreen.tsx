@@ -12,6 +12,8 @@ type WordListScreenProps = {
   showWrongCount?: boolean
   /** Optional extra button under the search box, e.g. "Study these". */
   action?: ReactNode
+  /** Optional content under the list, e.g. the Dictionary tools. */
+  footer?: ReactNode
   onBack: () => void
   onEdit: (card: Card) => void
   onDelete: (id: string) => void
@@ -24,6 +26,7 @@ export default function WordListScreen({
   emptyMessage,
   showWrongCount = false,
   action,
+  footer,
   onBack,
   onEdit,
   onDelete,
@@ -102,6 +105,8 @@ export default function WordListScreen({
           ))}
         </ul>
       )}
+
+      {footer}
     </section>
   )
 }

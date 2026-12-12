@@ -1,0 +1,44 @@
+.tools {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+.tools-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tools-buttons button {
+  padding: 0.45rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.tools-buttons button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.tools-buttons .danger {
+  border-color: #b3261e;
+  background: #b3261e;
+}
+
+.tools-warning,
+.tools-message {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.tools-message {
+  min-height: 1.25rem;
+  font-weight: 600;
+}

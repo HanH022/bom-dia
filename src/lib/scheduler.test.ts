@@ -8,6 +8,7 @@ import {
   markDidntKnow,
   markKnew,
   nextInterval,
+  resetProgress,
 } from './scheduler'
 
 const TODAY = '2026-05-10'
@@ -221,5 +222,43 @@ describe('getMistakeCards', () => {
     const cards = [makeCard({ id: 'a', timesWrong: 1 }), makeCard({ id: 'b', timesWrong: 2 })]
     getMistakeCards(cards)
     expect(cards.map((c) => c.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('resetProgress', () => {
+  const learned = makeCard({
+    timesWrong: 4,
+    correctStreak: 2,
+    intervalDays: 14,
+    dueDate: '2026-06-01',
+    note: 'my note',
+    hint: 'a hint',
+  })
+
+  it('clears the counters and makes the card due today', () => {
+    const result = resetProgress(learned, TODAY)
+    expect(result.timesWrong).toBe(0)
+    expect(result.correctStreak).toBe(0)
+    expect(result.intervalDays).toBe(0)
+    expect(result.dueDate).toBe(TODAY)
+  })
+
+  it('takes the card out of Top mistakes', () => {
+    expect(isInMistakes(learned)).toBe(true)
+    expect(isInMistakes(resetProgress(learned, TODAY))).toBe(false)
+  })
+
+  it('keeps the words, hint and note', () => {
+    const result = resetProgress(learned, TODAY)
+    expect(result.word).toBe(learned.word)
+    expect(result.note).toBe('my note')
+    expect(result.hint).toBe('a hint')
+    expect(result.id).toBe(learned.id)
+  })
+
+  it('does not mutate the original card', () => {
+    const snapshot = { ...learned }
+    resetProgress(learned, TODAY)
+    expect(learned).toEqual(snapshot)
   })
 })

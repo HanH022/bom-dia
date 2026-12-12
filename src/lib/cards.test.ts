@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createCard, updateCardFields } from './cards'
+import { createCard, missingCards, updateCardFields } from './cards'
 
 describe('createCard', () => {
   it('trims the fields and starts with no progress', () => {
@@ -63,5 +63,37 @@ describe('updateCardFields', () => {
     const snapshot = { ...original }
     updateCardFields(original, { word: 'z', meaning: 'z', sentence: 'z' })
     expect(original).toEqual(snapshot)
+  })
+})
+
+describe('missingCards', () => {
+  const entries = [
+    { word: 'casa', meaning: 'house', sentence: '' },
+    { word: 'rua', meaning: 'street', sentence: '' },
+    { word: 'mar', meaning: 'sea', sentence: '' },
+  ]
+
+  it('returns only the entries you do not have yet', () => {
+    const have = [createCard({ word: 'rua', meaning: 'my own meaning', sentence: '' })]
+    expect(missingCards(have, entries).map((c) => c.word)).toEqual(['casa', 'mar'])
+  })
+
+  it('ignores case and surrounding spaces when comparing', () => {
+    const have = [createCard({ word: ' CASA ', meaning: 'x', sentence: '' })]
+    expect(missingCards(have, entries).map((c) => c.word)).toEqual(['rua', 'mar'])
+  })
+
+  it('returns everything when you have nothing', () => {
+    expect(missingCards([], entries)).toHaveLength(3)
+  })
+
+  it('returns nothing when you have everything', () => {
+    expect(missingCards(missingCards([], entries), entries)).toEqual([])
+  })
+
+  it('creates new cards that are due immediately', () => {
+    const [card] = missingCards([], entries)
+    expect(card.timesWrong).toBe(0)
+    expect(card.dueDate).toBe(card.createdAt)
   })
 })

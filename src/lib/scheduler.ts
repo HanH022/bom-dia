@@ -72,3 +72,11 @@ export function getMistakeCards(cards: Card[]): Card[] {
         a.word.localeCompare(b.word, 'pt-PT'),
     )
 }
+
+/**
+ * Returns a NEW card with all progress cleared, as if it had just been added:
+ * no mistakes, no streak, due today. The word, meaning, sentence, hint and note are kept.
+ */
+export function resetProgress(card: Card, today: string): Card {
+  return { ...card, timesWrong: 0, correctStreak: 0, intervalDays: 0, dueDate: today }
+}

@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react'
 import TopBar, { type View } from './components/TopBar'
 import StudyScreen from './components/StudyScreen'
+import DictionaryTools from './components/DictionaryTools'
 import WordListScreen from './components/WordListScreen'
 import WordModal from './components/WordModal'
-import { starterCards } from './data/starterCards'
-import { createCard, updateCardFields, type NewCardInput } from './lib/cards'
+import { starterCards, starterEntries } from './data/starterCards'
+import { createCard, missingCards, updateCardFields, type NewCardInput } from './lib/cards'
 import { todayISO } from './lib/date'
-import { getDueCards, getMistakeCards, markDidntKnow, markKnew } from './lib/scheduler'
+import {
+  getDueCards,
+  getMistakeCards,
+  markDidntKnow,
+  markKnew,
+  resetProgress,
+} from './lib/scheduler'
 import { sortAlphabetically } from './lib/search'
 import { removeFront, requeueFront } from './lib/session'
 import { loadCards, saveCards } from './lib/storage'
@@ -77,6 +84,25 @@ export default function App() {
     setQueue((q) => q.filter((queuedId) => queuedId !== id)) // also drop it from this session
   }
 
+  /** Adds the starter words you don't have yet. Returns how many were added. */
+  function handleAddStarterWords(): number {
+    const added = missingCards(cards, starterEntries)
+    if (added.length === 0) return 0
+    setCards((prev) => [...prev, ...added])
+    // They're due immediately. During a mistakes session they wait for the normal queue.
+    if (mode === 'due') setQueue((q) => [...q, ...added.map((card) => card.id)])
+    return added.length
+  }
+
+  function handleResetProgress() {
+    const today = todayISO()
+    const fresh = cards.map((card) => resetProgress(card, today))
+    setCards(fresh)
+    setMode('due')
+    setQueue(dueQueue(fresh))
+    setStep((s) => s + 1)
+  }
+
   function studyMistakes() {
     setMode('mistakes')
     setQueue(mistakeCards.map((card) => card.id))
@@ -119,7 +145,13 @@ export default function App() {
           <WordListScreen
             title="Dictionary"
             cards={sortAlphabetically(cards)}
-            emptyMessage='No words yet. Click "Add word" to create one.'
+            emptyMessage='No words yet. Click "Add word", or "Add starter words" below.'
+            footer={
+              <DictionaryTools
+                onAddStarterWords={handleAddStarterWords}
+                onResetProgress={handleResetProgress}
+              />
+            }
             {...listProps}
           />
         )}
