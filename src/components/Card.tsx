@@ -1,19 +1,20 @@
-import { useState } from 'react'
 import type { Card as CardType } from '../types'
 import './Card.css'
 
 type CardProps = {
   card: CardType
+  flipped: boolean
+  onFlip: () => void
 }
 
-export default function Card({ card }: CardProps) {
-  const [flipped, setFlipped] = useState(false)
-
+// Controlled component: the parent owns `flipped`, because it also needs to know
+// when to show the answer buttons.
+export default function Card({ card, flipped, onFlip }: CardProps) {
   return (
     <button
       type="button"
       className={`card ${flipped ? 'card--flipped' : ''}`}
-      onClick={() => setFlipped((f) => !f)}
+      onClick={onFlip}
       aria-label={flipped ? 'Show the word' : 'Show the meaning'}
     >
       <span className="card-inner">
