@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { NewCardInput } from '../lib/cards'
-import './AddWordModal.css'
+import type { Card } from '../types'
+import './WordModal.css'
 
-type AddWordModalProps = {
+type WordModalProps = {
+  /** Pass a card to edit it. Leave out to add a new word. */
+  card?: Card
   onSave: (input: NewCardInput) => void
   onCancel: () => void
 }
 
-export default function AddWordModal({ onSave, onCancel }: AddWordModalProps) {
+export default function WordModal({ card, onSave, onCancel }: WordModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [word, setWord] = useState('')
-  const [meaning, setMeaning] = useState('')
-  const [sentence, setSentence] = useState('')
-  const [hint, setHint] = useState('')
+  const [word, setWord] = useState(card?.word ?? '')
+  const [meaning, setMeaning] = useState(card?.meaning ?? '')
+  const [sentence, setSentence] = useState(card?.sentence ?? '')
+  const [hint, setHint] = useState(card?.hint ?? '')
 
   // The native <dialog> gives us the backdrop, focus trapping and Esc-to-close for free.
   useEffect(() => {
@@ -31,7 +34,7 @@ export default function AddWordModal({ onSave, onCancel }: AddWordModalProps) {
   return (
     <dialog ref={dialogRef} className="modal" onClose={onCancel}>
       <form onSubmit={handleSubmit}>
-        <h2>Add word</h2>
+        <h2>{card ? 'Edit word' : 'Add word'}</h2>
 
         <label>
           Word (Portuguese)

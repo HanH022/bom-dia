@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import TopBar, { type View } from './components/TopBar'
 import StudyScreen from './components/StudyScreen'
-import AddWordModal from './components/AddWordModal'
+import DictionaryScreen from './components/DictionaryScreen'
+import WordModal from './components/WordModal'
 import { starterCards } from './data/starterCards'
-import { createCard, type NewCardInput } from './lib/cards'
+import { createCard, updateCardFields, type NewCardInput } from './lib/cards'
 import { todayISO } from './lib/date'
 import { getDueCards, markDidntKnow, markKnew } from './lib/scheduler'
 import { removeFront, requeueFront } from './lib/session'
@@ -14,6 +15,8 @@ import './App.css'
 export default function App() {
   const [view, setView] = useState<View>('study')
   const [showAddModal, setShowAddModal] = useState(false)
+  // The card being edited in the modal, or null when the edit modal is closed.
+  const [editingCard, setEditingCard] = useState<CardType | null>(null)
   // Lazy initialiser: reads localStorage once. null means first launch, so we seed the starter deck.
   const [cards, setCards] = useState<CardType[]>(() => loadCards() ?? starterCards)
   // The study session: ids of the cards still to study, front of the list first.
@@ -47,6 +50,18 @@ export default function App() {
     setShowAddModal(false)
   }
 
+  function handleSaveEdit(input: NewCardInput) {
+    if (!editingCard) return
+    const updated = updateCardFields(editingCard, input)
+    setCards((prev) => prev.map((card) => (card.id === updated.id ? updated : card)))
+    setEditingCard(null)
+  }
+
+  function handleDelete(id: string) {
+    setCards((prev) => prev.filter((card) => card.id !== id))
+    setQueue((q) => q.filter((queuedId) => queuedId !== id)) // also drop it from this session
+  }
+
   return (
     <div className="app">
       <TopBar
@@ -54,13 +69,20 @@ export default function App() {
         onShowDictionary={() => setView('dictionary')}
         onAddWord={() => setShowAddModal(true)}
       />
-      <main className="app-main">
+      <main className={`app-main ${view === 'study' ? '' : 'app-main--top'}`}>
         {view === 'study' ? (
           <StudyScreen
             key={step}
             card={currentCard}
             remaining={queue.length}
             onAnswer={handleAnswer}
+          />
+        ) : view === 'dictionary' ? (
+          <DictionaryScreen
+            cards={cards}
+            onBack={() => setView('study')}
+            onEdit={setEditingCard}
+            onDelete={handleDelete}
           />
         ) : (
           <>
@@ -73,9 +95,14 @@ export default function App() {
       </main>
 
       {showAddModal && (
-        <AddWordModal
-          onSave={handleAddWord}
-          onCancel={() => setShowAddModal(false)}
+        <WordModal onSave={handleAddWord} onCancel={() => setShowAddModal(false)} />
+      )}
+
+      {editingCard && (
+        <WordModal
+          card={editingCard}
+          onSave={handleSaveEdit}
+          onCancel={() => setEditingCard(null)}
         />
       )}
     </div>

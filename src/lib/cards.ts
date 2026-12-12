@@ -26,3 +26,17 @@ export function createCard(input: NewCardInput): Card {
     createdAt: today,
   }
 }
+
+/** Applies edited form fields to an existing card. Progress (streak, interval, dates, note) is kept. */
+export function updateCardFields(card: Card, input: NewCardInput): Card {
+  const updated: Card = {
+    ...card,
+    word: input.word.trim(),
+    meaning: input.meaning.trim(),
+    sentence: input.sentence.trim(),
+  }
+  const hint = input.hint?.trim()
+  if (hint) updated.hint = hint
+  else delete updated.hint
+  return updated
+}

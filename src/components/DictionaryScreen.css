@@ -1,0 +1,96 @@
+.dictionary {
+  width: min(92vw, 40rem);
+  color: var(--white);
+}
+
+.dictionary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dictionary-header h2 {
+  margin: 0;
+}
+
+.dictionary-search {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.dictionary-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dictionary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.dictionary-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dictionary-text span {
+  overflow-wrap: anywhere;
+}
+
+.dictionary-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.dictionary-actions button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dictionary-actions .danger {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: var(--white);
+}
+
+.dictionary-empty {
+  text-align: center;
+}
+
+.dictionary-header .back {
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--teal-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dictionary-header .back:hover {
+  background: var(--yellow);
+}
