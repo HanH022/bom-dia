@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { NewCardInput } from '../lib/cards'
+import './AddWordModal.css'
+
+type AddWordModalProps = {
+  onSave: (input: NewCardInput) => void
+  onCancel: () => void
+}
+
+export default function AddWordModal({ onSave, onCancel }: AddWordModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [word, setWord] = useState('')
+  const [meaning, setMeaning] = useState('')
+  const [sentence, setSentence] = useState('')
+  const [hint, setHint] = useState('')
+
+  // The native <dialog> gives us the backdrop, focus trapping and Esc-to-close for free.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) dialog.showModal()
+  }, [])
+
+  const canSave = word.trim() !== '' && meaning.trim() !== ''
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!canSave) return
+    onSave({ word, meaning, sentence, hint })
+  }
+
+  return (
+    <dialog ref={dialogRef} className="modal" onClose={onCancel}>
+      <form onSubmit={handleSubmit}>
+        <h2>Add word</h2>
+
+        <label>
+          Word (Portuguese)
+          <input
+            value={word}
+            onChange={(e) => setWord(e.target.value)}
+            autoFocus
+            required
+          />
+        </label>
+
+        <label>
+          Meaning (English)
+          <input
+            value={meaning}
+            onChange={(e) => setMeaning(e.target.value)}
+            required
+          />
+        </label>
+
+        <label>
+          Example sentence
+          <input value={sentence} onChange={(e) => setSentence(e.target.value)} />
+        </label>
+
+        <label>
+          Hint (optional)
+          <input value={hint} onChange={(e) => setHint(e.target.value)} />
+        </label>
+
+        <div className="modal-actions">
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className="primary" disabled={!canSave}>
+            Save
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
