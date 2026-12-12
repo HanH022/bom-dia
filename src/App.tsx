@@ -50,6 +50,13 @@ export default function App() {
     setStep((s) => s + 1)
   }
 
+  function handleNoteChange(note: string) {
+    if (!currentCard) return
+    const id = currentCard.id
+    // Saved to localStorage by the effect above, so the note is stored as you type.
+    setCards((prev) => prev.map((card) => (card.id === id ? { ...card, note } : card)))
+  }
+
   function handleAddWord(input: NewCardInput) {
     const newCard = createCard(input)
     setCards((prev) => [...prev, newCard])
@@ -104,6 +111,7 @@ export default function App() {
             remaining={queue.length}
             mode={mode}
             onAnswer={handleAnswer}
+            onNoteChange={handleNoteChange}
             onExitMistakes={exitMistakes}
           />
         )}

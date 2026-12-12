@@ -20,3 +20,15 @@
 .top-bar button:hover {
   background: var(--yellow);
 }
+
+@media (max-width: 30rem) {
+  .top-bar {
+    gap: 0.5rem;
+  }
+
+  .top-bar button {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
