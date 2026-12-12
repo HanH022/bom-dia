@@ -6,14 +6,31 @@ import './StudyScreen.css'
 type StudyScreenProps = {
   card: CardType | undefined
   remaining: number
+  /** 'mistakes' when studying only the Top mistakes list. */
+  mode: 'due' | 'mistakes'
   onAnswer: (knew: boolean) => void
+  /** Leave a mistakes session and go back to today's cards. */
+  onExitMistakes: () => void
 }
 
-export default function StudyScreen({ card, remaining, onAnswer }: StudyScreenProps) {
+export default function StudyScreen({
+  card,
+  remaining,
+  mode,
+  onAnswer,
+  onExitMistakes,
+}: StudyScreenProps) {
   const [flipped, setFlipped] = useState(false)
 
   if (!card) {
-    return (
+    return mode === 'mistakes' ? (
+      <div className="study-message">
+        <p>Finished your mistakes! 💪</p>
+        <button type="button" onClick={onExitMistakes}>
+          Back to today's cards
+        </button>
+      </div>
+    ) : (
       <p className="study-message">
         All done for today! 🎉
         <br />
@@ -24,7 +41,10 @@ export default function StudyScreen({ card, remaining, onAnswer }: StudyScreenPr
 
   return (
     <div className="study">
-      <p className="study-remaining">{remaining} left</p>
+      <p className="study-remaining">
+        {mode === 'mistakes' ? 'Mistakes · ' : ''}
+        {remaining} left
+      </p>
       <Card card={card} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
       {flipped ? (
         <div className="study-answers">
@@ -37,6 +57,11 @@ export default function StudyScreen({ card, remaining, onAnswer }: StudyScreenPr
         </div>
       ) : (
         <p className="study-tip">Tap the card to see the answer</p>
+      )}
+      {mode === 'mistakes' && (
+        <button type="button" className="study-exit" onClick={onExitMistakes}>
+          Stop and go back to today's cards
+        </button>
       )}
     </div>
   )

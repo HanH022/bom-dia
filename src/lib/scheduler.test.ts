@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Card } from '../types'
 import {
   getDueCards,
+  getMistakeCards,
   isDue,
   isInMistakes,
   markDidntKnow,
@@ -191,5 +192,34 @@ describe('leaving Top mistakes', () => {
     card = markKnew(card, TODAY)
     card = markKnew(card, TODAY)
     expect(isInMistakes(card)).toBe(true)
+  })
+})
+
+describe('getMistakeCards', () => {
+  it('returns only cards in Top mistakes', () => {
+    const never = makeCard({ id: 'never' })
+    const wrong = makeCard({ id: 'wrong', timesWrong: 1 })
+    const recovered = makeCard({ id: 'recovered', timesWrong: 4, correctStreak: 3 })
+    expect(getMistakeCards([never, wrong, recovered]).map((c) => c.id)).toEqual(['wrong'])
+  })
+
+  it('sorts by timesWrong, worst first', () => {
+    const a = makeCard({ id: 'a', timesWrong: 1 })
+    const b = makeCard({ id: 'b', timesWrong: 5 })
+    const c = makeCard({ id: 'c', timesWrong: 3 })
+    expect(getMistakeCards([a, b, c]).map((x) => x.id)).toEqual(['b', 'c', 'a'])
+  })
+
+  it('breaks ties with the shorter streak first, then alphabetically', () => {
+    const streak2 = makeCard({ id: 's2', word: 'zebra', timesWrong: 2, correctStreak: 2 })
+    const streak0b = makeCard({ id: 'b', word: 'banana', timesWrong: 2, correctStreak: 0 })
+    const streak0a = makeCard({ id: 'a', word: 'abacaxi', timesWrong: 2, correctStreak: 0 })
+    expect(getMistakeCards([streak2, streak0b, streak0a]).map((x) => x.id)).toEqual(['a', 'b', 's2'])
+  })
+
+  it('does not mutate the original list', () => {
+    const cards = [makeCard({ id: 'a', timesWrong: 1 }), makeCard({ id: 'b', timesWrong: 2 })]
+    getMistakeCards(cards)
+    expect(cards.map((c) => c.id)).toEqual(['a', 'b'])
   })
 })

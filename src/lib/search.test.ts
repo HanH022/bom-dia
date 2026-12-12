@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../types'
-import { searchCards } from './search'
+import { searchCards, sortAlphabetically } from './search'
 
 function makeCard(word: string, meaning: string): Card {
   return {
@@ -24,8 +24,8 @@ const cards = [
 ]
 
 describe('searchCards', () => {
-  it('returns every card for an empty query, sorted by word', () => {
-    expect(searchCards(cards, '').map((c) => c.word)).toEqual(['autocarro', 'comboio', 'pão'])
+  it('returns every card for an empty query, in the original order', () => {
+    expect(searchCards(cards, '').map((c) => c.word)).toEqual(['pão', 'autocarro', 'comboio'])
   })
 
   it('treats a blank query like an empty one', () => {
@@ -53,9 +53,20 @@ describe('searchCards', () => {
     expect(searchCards(cards, 'xyz')).toEqual([])
   })
 
+  it('keeps the original order of the matches', () => {
+    const list = [makeCard('b', 'x match'), makeCard('a', 'x match')]
+    expect(searchCards(list, 'match').map((c) => c.word)).toEqual(['b', 'a'])
+  })
+})
+
+describe('sortAlphabetically', () => {
+  it('sorts by Portuguese word', () => {
+    expect(sortAlphabetically(cards).map((c) => c.word)).toEqual(['autocarro', 'comboio', 'pão'])
+  })
+
   it('does not mutate the original list', () => {
     const original = [...cards]
-    searchCards(cards, '')
+    sortAlphabetically(cards)
     expect(cards).toEqual(original)
   })
 })

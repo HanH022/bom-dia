@@ -36,3 +36,20 @@
 .study-answers button:hover {
   background: var(--yellow);
 }
+
+.study-message button,
+.study-exit {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--teal-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.study-message button:hover,
+.study-exit:hover {
+  background: var(--yellow);
+}

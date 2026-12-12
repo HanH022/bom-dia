@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react'
 import TopBar, { type View } from './components/TopBar'
 import StudyScreen from './components/StudyScreen'
-import DictionaryScreen from './components/DictionaryScreen'
+import WordListScreen from './components/WordListScreen'
 import WordModal from './components/WordModal'
 import { starterCards } from './data/starterCards'
 import { createCard, updateCardFields, type NewCardInput } from './lib/cards'
 import { todayISO } from './lib/date'
-import { getDueCards, markDidntKnow, markKnew } from './lib/scheduler'
+import { getDueCards, getMistakeCards, markDidntKnow, markKnew } from './lib/scheduler'
+import { sortAlphabetically } from './lib/search'
 import { removeFront, requeueFront } from './lib/session'
 import { loadCards, saveCards } from './lib/storage'
 import type { Card as CardType } from './types'
 import './App.css'
+
+/** Ids of the cards due today: the normal study session. */
+function dueQueue(cards: CardType[]): string[] {
+  return getDueCards(cards, todayISO()).map((card) => card.id)
+}
 
 export default function App() {
   const [view, setView] = useState<View>('study')
@@ -20,9 +26,9 @@ export default function App() {
   // Lazy initialiser: reads localStorage once. null means first launch, so we seed the starter deck.
   const [cards, setCards] = useState<CardType[]>(() => loadCards() ?? starterCards)
   // The study session: ids of the cards still to study, front of the list first.
-  const [queue, setQueue] = useState<string[]>(() =>
-    getDueCards(cards, todayISO()).map((card) => card.id),
-  )
+  const [queue, setQueue] = useState<string[]>(() => dueQueue(cards))
+  // 'due' = today's cards, 'mistakes' = a session started with "Study these".
+  const [mode, setMode] = useState<'due' | 'mistakes'>('due')
   // Changes after every answer. Used as a React key so each card starts face up.
   const [step, setStep] = useState(0)
 
@@ -32,6 +38,7 @@ export default function App() {
   }, [cards])
 
   const currentCard = cards.find((card) => card.id === queue[0])
+  const mistakeCards = getMistakeCards(cards)
 
   function handleAnswer(knew: boolean) {
     if (!currentCard) return
@@ -46,7 +53,8 @@ export default function App() {
   function handleAddWord(input: NewCardInput) {
     const newCard = createCard(input)
     setCards((prev) => [...prev, newCard])
-    setQueue((q) => [...q, newCard.id]) // new cards are due immediately
+    // New cards are due immediately. During a mistakes session they wait for the normal queue.
+    if (mode === 'due') setQueue((q) => [...q, newCard.id])
     setShowAddModal(false)
   }
 
@@ -62,6 +70,25 @@ export default function App() {
     setQueue((q) => q.filter((queuedId) => queuedId !== id)) // also drop it from this session
   }
 
+  function studyMistakes() {
+    setMode('mistakes')
+    setQueue(mistakeCards.map((card) => card.id))
+    setStep((s) => s + 1)
+    setView('study')
+  }
+
+  function exitMistakes() {
+    setMode('due')
+    setQueue(dueQueue(cards))
+    setStep((s) => s + 1)
+  }
+
+  const listProps = {
+    onBack: () => setView('study'),
+    onEdit: setEditingCard,
+    onDelete: handleDelete,
+  }
+
   return (
     <div className="app">
       <TopBar
@@ -70,27 +97,37 @@ export default function App() {
         onAddWord={() => setShowAddModal(true)}
       />
       <main className={`app-main ${view === 'study' ? '' : 'app-main--top'}`}>
-        {view === 'study' ? (
+        {view === 'study' && (
           <StudyScreen
             key={step}
             card={currentCard}
             remaining={queue.length}
+            mode={mode}
             onAnswer={handleAnswer}
+            onExitMistakes={exitMistakes}
           />
-        ) : view === 'dictionary' ? (
-          <DictionaryScreen
-            cards={cards}
-            onBack={() => setView('study')}
-            onEdit={setEditingCard}
-            onDelete={handleDelete}
+        )}
+        {view === 'dictionary' && (
+          <WordListScreen
+            title="Dictionary"
+            cards={sortAlphabetically(cards)}
+            emptyMessage='No words yet. Click "Add word" to create one.'
+            {...listProps}
           />
-        ) : (
-          <>
-            <p className="placeholder">Current screen: {view}</p>
-            <button type="button" onClick={() => setView('study')}>
-              Back to study
-            </button>
-          </>
+        )}
+        {view === 'mistakes' && (
+          <WordListScreen
+            title="Top mistakes"
+            cards={mistakeCards}
+            emptyMessage="No mistakes right now. Nice work! 🎉"
+            showWrongCount
+            action={
+              <button type="button" onClick={studyMistakes} disabled={mistakeCards.length === 0}>
+                Study these
+              </button>
+            }
+            {...listProps}
+          />
         )}
       </main>
 

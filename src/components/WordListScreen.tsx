@@ -1,21 +1,33 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { searchCards } from '../lib/search'
 import type { Card } from '../types'
-import './DictionaryScreen.css'
+import './WordListScreen.css'
 
-type DictionaryScreenProps = {
+type WordListScreenProps = {
+  title: string
+  /** Already in the order they should be shown. */
   cards: Card[]
+  emptyMessage: string
+  /** Show "✗ n" (times wrong) on each row. */
+  showWrongCount?: boolean
+  /** Optional extra button under the search box, e.g. "Study these". */
+  action?: ReactNode
   onBack: () => void
   onEdit: (card: Card) => void
   onDelete: (id: string) => void
 }
 
-export default function DictionaryScreen({
+// Shared by the Dictionary and Top mistakes screens.
+export default function WordListScreen({
+  title,
   cards,
+  emptyMessage,
+  showWrongCount = false,
+  action,
   onBack,
   onEdit,
   onDelete,
-}: DictionaryScreenProps) {
+}: WordListScreenProps) {
   const [query, setQuery] = useState('')
   // Which row is waiting for "are you sure?" after clicking Delete.
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
@@ -23,37 +35,44 @@ export default function DictionaryScreen({
   const visible = searchCards(cards, query)
 
   return (
-    <section className="dictionary">
-      <div className="dictionary-header">
+    <section className="word-list">
+      <div className="word-list-header">
         <button type="button" className="back" onClick={onBack}>
           ← Back to study
         </button>
-        <h2>Dictionary ({cards.length})</h2>
+        <h2>
+          {title} ({cards.length})
+        </h2>
       </div>
 
       <input
         type="search"
-        className="dictionary-search"
+        className="word-list-search"
         placeholder="Search words or meanings…"
         aria-label="Search words or meanings"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
+      {action && <div className="word-list-action">{action}</div>}
+
       {visible.length === 0 ? (
-        <p className="dictionary-empty">
-          {cards.length === 0 ? 'No words yet. Click "Add word" to create one.' : 'No matches.'}
-        </p>
+        <p className="word-list-empty">{cards.length === 0 ? emptyMessage : 'No matches.'}</p>
       ) : (
-        <ul className="dictionary-list">
+        <ul className="word-list-list">
           {visible.map((card) => (
-            <li key={card.id} className="dictionary-row">
-              <div className="dictionary-text">
+            <li key={card.id} className="word-list-row">
+              <div className="word-list-text">
                 <strong>{card.word}</strong>
                 <span>{card.meaning}</span>
               </div>
+              {showWrongCount && (
+                <span className="word-list-wrong" title="Times wrong">
+                  ✗ {card.timesWrong}
+                </span>
+              )}
               {confirmingId === card.id ? (
-                <div className="dictionary-actions">
+                <div className="word-list-actions">
                   <button
                     type="button"
                     className="danger"
@@ -69,7 +88,7 @@ export default function DictionaryScreen({
                   </button>
                 </div>
               ) : (
-                <div className="dictionary-actions">
+                <div className="word-list-actions">
                   <button type="button" onClick={() => onEdit(card)}>
                     Edit
                   </button>

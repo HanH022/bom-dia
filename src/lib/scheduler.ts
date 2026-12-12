@@ -57,3 +57,18 @@ export function markDidntKnow(card: Card, today: string): Card {
     dueDate: today,
   }
 }
+
+/**
+ * The cards currently in Top mistakes, worst first: most wrong answers on top.
+ * Ties go to the card with the shorter streak (it needs more work), then alphabetically.
+ */
+export function getMistakeCards(cards: Card[]): Card[] {
+  return cards
+    .filter(isInMistakes)
+    .sort(
+      (a, b) =>
+        b.timesWrong - a.timesWrong ||
+        a.correctStreak - b.correctStreak ||
+        a.word.localeCompare(b.word, 'pt-PT'),
+    )
+}
