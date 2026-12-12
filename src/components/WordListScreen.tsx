@@ -48,8 +48,8 @@ export default function WordListScreen({
       <input
         type="search"
         className="word-list-search"
-        placeholder="Search words or meanings…"
-        aria-label="Search words or meanings"
+        placeholder="Search words, meanings or notes…"
+        aria-label="Search words, meanings or notes"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -65,6 +65,7 @@ export default function WordListScreen({
               <div className="word-list-text">
                 <strong>{card.word}</strong>
                 <span>{card.meaning}</span>
+                {card.note && <span className="word-list-note">📝 {card.note}</span>}
               </div>
               {showWrongCount && (
                 <span className="word-list-wrong" title="Times wrong">

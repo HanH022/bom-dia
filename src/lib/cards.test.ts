@@ -12,6 +12,11 @@ describe('createCard', () => {
     expect(card.dueDate).toBe(card.createdAt) // due immediately
   })
 
+  it('stores a trimmed note, or an empty one by default', () => {
+    expect(createCard({ word: 'a', meaning: 'b', sentence: '', note: ' hi ' }).note).toBe('hi')
+    expect(createCard({ word: 'a', meaning: 'b', sentence: '' }).note).toBe('')
+  })
+
   it('leaves out an empty hint', () => {
     expect('hint' in createCard({ word: 'a', meaning: 'b', sentence: '', hint: '  ' })).toBe(false)
   })
@@ -41,6 +46,12 @@ describe('updateCardFields', () => {
     expect(result.correctStreak).toBe(1)
     expect(result.intervalDays).toBe(3)
     expect(result.note).toBe('my note')
+  })
+
+  it('changes the note when the form sends one, including clearing it', () => {
+    const base = { word: 'a', meaning: 'b', sentence: '' }
+    expect(updateCardFields(original, { ...base, note: ' new ' }).note).toBe('new')
+    expect(updateCardFields(original, { ...base, note: '' }).note).toBe('')
   })
 
   it('removes the hint when it is cleared', () => {

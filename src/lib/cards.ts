@@ -6,6 +6,7 @@ export type NewCardInput = {
   meaning: string
   sentence: string
   hint?: string
+  note?: string
 }
 
 /** Builds a full Card from the form fields. New cards are due immediately. */
@@ -18,7 +19,7 @@ export function createCard(input: NewCardInput): Card {
     meaning: input.meaning.trim(),
     sentence: input.sentence.trim(),
     ...(hint ? { hint } : {}),
-    note: '',
+    note: input.note?.trim() ?? '',
     timesWrong: 0,
     correctStreak: 0,
     intervalDays: 0,
@@ -27,13 +28,17 @@ export function createCard(input: NewCardInput): Card {
   }
 }
 
-/** Applies edited form fields to an existing card. Progress (streak, interval, dates, note) is kept. */
+/**
+ * Applies edited form fields to an existing card. Progress (streak, interval, dates) is kept.
+ * The note is only changed if the form sent one.
+ */
 export function updateCardFields(card: Card, input: NewCardInput): Card {
   const updated: Card = {
     ...card,
     word: input.word.trim(),
     meaning: input.meaning.trim(),
     sentence: input.sentence.trim(),
+    note: input.note === undefined ? card.note : input.note.trim(),
   }
   const hint = input.hint?.trim()
   if (hint) updated.hint = hint

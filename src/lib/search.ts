@@ -10,14 +10,17 @@ function normalize(text: string): string {
 }
 
 /**
- * Cards whose word or meaning contains the query (ignoring case and accents).
+ * Cards whose word, meaning or note contains the query (ignoring case and accents).
  * An empty query returns every card. The original order is kept.
  */
 export function searchCards(cards: Card[], query: string): Card[] {
   const q = normalize(query)
   if (!q) return cards
   return cards.filter(
-    (card) => normalize(card.word).includes(q) || normalize(card.meaning).includes(q),
+    (card) =>
+      normalize(card.word).includes(q) ||
+      normalize(card.meaning).includes(q) ||
+      normalize(card.note).includes(q),
   )
 }
 

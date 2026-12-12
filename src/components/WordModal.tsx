@@ -16,6 +16,7 @@ export default function WordModal({ card, onSave, onCancel }: WordModalProps) {
   const [meaning, setMeaning] = useState(card?.meaning ?? '')
   const [sentence, setSentence] = useState(card?.sentence ?? '')
   const [hint, setHint] = useState(card?.hint ?? '')
+  const [note, setNote] = useState(card?.note ?? '')
 
   // The native <dialog> gives us the backdrop, focus trapping and Esc-to-close for free.
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function WordModal({ card, onSave, onCancel }: WordModalProps) {
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!canSave) return
-    onSave({ word, meaning, sentence, hint })
+    onSave({ word, meaning, sentence, hint, note })
   }
 
   return (
@@ -63,6 +64,11 @@ export default function WordModal({ card, onSave, onCancel }: WordModalProps) {
         <label>
           Hint (optional)
           <input value={hint} onChange={(e) => setHint(e.target.value)} />
+        </label>
+
+        <label>
+          Note (optional)
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
         </label>
 
         <div className="modal-actions">

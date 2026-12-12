@@ -23,12 +23,17 @@
   font-size: 0.9rem;
 }
 
-.modal input {
+.modal input,
+.modal textarea {
   padding: 0.5rem;
   border: 1px solid #bbb;
   border-radius: 4px;
   font: inherit;
   font-weight: 400;
+}
+
+.modal textarea {
+  resize: vertical;
 }
 
 .modal-actions {

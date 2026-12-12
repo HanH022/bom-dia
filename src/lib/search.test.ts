@@ -49,6 +49,11 @@ describe('searchCards', () => {
     expect(searchCards([makeCard('pao', 'bread')], 'pão')).toHaveLength(1)
   })
 
+  it('matches the note too', () => {
+    const withNote = [{ ...makeCard('comboio', 'train'), note: 'Not "trem" (Brazilian)' }, makeCard('pão', 'bread')]
+    expect(searchCards(withNote, 'brazilian').map((c) => c.word)).toEqual(['comboio'])
+  })
+
   it('returns an empty list when nothing matches', () => {
     expect(searchCards(cards, 'xyz')).toEqual([])
   })

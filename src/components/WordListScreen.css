@@ -125,3 +125,10 @@
   font-weight: 700;
   color: #b3261e;
 }
+
+.word-list-note {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  white-space: pre-wrap; /* keep line breaks typed in the note */
+}
