@@ -1,7 +1,7 @@
 {
-  "name": "portuguese-flashcards",
+  "name": "bom-dia",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,5 +24,6 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Spaced-repetition flashcards for European Portuguese (pt-PT)"
 }

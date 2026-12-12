@@ -63,3 +63,13 @@
   font-size: 1.1rem;
   font-style: italic;
 }
+
+/* Sticky-note feel: a slight tilt that straightens on hover. */
+.card {
+  transform: rotate(-1deg);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: rotate(0deg);
+}

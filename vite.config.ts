@@ -4,4 +4,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Relative asset paths, so the build works from any folder
+  // (GitHub Pages serves it under /<repo-name>/, Vercel from the root).
+  base: './',
 })

@@ -125,6 +125,7 @@ export default function App() {
   return (
     <div className="app">
       <TopBar
+        view={view}
         onShowMistakes={() => setView('mistakes')}
         onShowDictionary={() => setView('dictionary')}
         onAddWord={() => setShowAddModal(true)}
@@ -146,7 +147,7 @@ export default function App() {
             title="Dictionary"
             cards={sortAlphabetically(cards)}
             emptyMessage='No words yet. Click "Add word", or "Add starter words" below.'
-            footer={
+            tools={
               <DictionaryTools
                 onAddStarterWords={handleAddStarterWords}
                 onResetProgress={handleResetProgress}

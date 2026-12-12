@@ -30,7 +30,8 @@ export default function DictionaryTools({
   }
 
   return (
-    <div className="tools">
+    <details className="tools">
+      <summary>More options</summary>
       <div className="tools-buttons">
         <button type="button" onClick={handleAddStarter}>
           Add starter words
@@ -58,6 +59,6 @@ export default function DictionaryTools({
       <p className="tools-message" aria-live="polite">
         {message}
       </p>
-    </div>
+    </details>
   )
 }
